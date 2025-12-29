@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MapBox</string>
+    <string name="mapbox_access_token">pk.eyJ1IjoiYXNkZmdoamJodmdjZnhkc3RyeWd1a2hianZjZyIsImEiOiJjbWl6dTIxdzUwMWs5M2RzZnJ4d2QxczZ6In0.IRYHXvqbXFBkmQrEAOuvrg</string>
+
+</resources>
