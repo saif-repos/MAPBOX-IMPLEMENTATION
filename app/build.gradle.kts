@@ -35,7 +35,10 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
+
 }
+
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -55,7 +58,9 @@ dependencies {
     implementation("com.mapbox.search:mapbox-search-android-ndk27:2.17.1")
     implementation("com.mapbox.search:mapbox-search-android-ui-ndk27:2.17.1")
 
-
+    implementation("com.airbnb.android:lottie:6.1.0")
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
 
 }
