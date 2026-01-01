@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:ads="http://schemas.android.com/apk/res-auto"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -7,8 +8,12 @@
     <!-- Map View -->
     <com.mapbox.maps.MapView
         android:id="@+id/mapView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/adView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Search Container -->
     <androidx.cardview.widget.CardView
@@ -36,12 +41,12 @@
                     android:id="@+id/searchEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Search for places..."
-                    android:inputType="text"
-                    android:padding="16dp"
                     android:background="@android:color/transparent"
                     android:drawableStart="@android:drawable/ic_menu_search"
-                    android:drawablePadding="8dp" />
+                    android:drawablePadding="8dp"
+                    android:hint="Search for places..."
+                    android:inputType="text"
+                    android:padding="16dp" />
 
                 <ProgressBar
                     android:id="@+id/searchProgressBar"
@@ -53,35 +58,115 @@
                     android:visibility="gone" />
             </RelativeLayout>
 
+<!--            <LinearLayout-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="match_parent">-->
+
+<!--                &lt;!&ndash; Category Search Buttons &ndash;&gt;-->
+<!--                <HorizontalScrollView-->
+<!--                    android:id="@+id/categoryScrollView"-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:layout_marginTop="16dp"-->
+<!--                    android:scrollbars="none">-->
+
+<!--                    <LinearLayout-->
+<!--                        android:layout_width="wrap_content"-->
+<!--                        android:layout_height="wrap_content"-->
+<!--                        android:orientation="horizontal"-->
+<!--                        android:padding="8dp">-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnRestaurants"-->
+<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_marginEnd="8dp"-->
+<!--                            android:text="🍽️ Restaurants"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnHotels"-->
+<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_marginEnd="8dp"-->
+<!--                            android:text="🏨 Hotels"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnPharmacies"-->
+<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_marginEnd="8dp"-->
+<!--                            android:text="💊 Pharmacies"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnATMs"-->
+<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_marginEnd="8dp"-->
+<!--                            android:text="🏧 ATMs"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnHospitals"-->
+<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_marginEnd="8dp"-->
+<!--                            android:text="🏥 Hospitals"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnPetrolPumps"-->
+<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:layout_marginEnd="8dp"-->
+<!--                            android:text="⛽ Petrol"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                        <Button-->
+<!--                            android:id="@+id/btnClearMarkers"-->
+<!--                            style="@style/Widget.Material3.Button.OutlinedButton"-->
+<!--                            android:layout_width="wrap_content"-->
+<!--                            android:layout_height="wrap_content"-->
+<!--                            android:text="❌ Clear"-->
+<!--                            android:textSize="12sp" />-->
+
+<!--                    </LinearLayout>-->
+<!--                </HorizontalScrollView>-->
+<!--            </LinearLayout>-->
+
             <!-- Search Results RecyclerView -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/searchRecyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@android:color/white"
                 android:maxHeight="300dp"
-                android:visibility="gone"
-                android:background="@android:color/white" />
+                android:visibility="gone" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
-
+    <!-- Control Buttons Container -->
     <HorizontalScrollView
-        android:id="@+id/horizontalScrollView2"
+        android:id="@+id/controlButtonsContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_margin="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/adView"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <!-- Control Buttons -->
         <LinearLayout
-            android:id="@+id/buttonContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnStreet"
@@ -114,10 +199,7 @@
                 android:text="Traffic"
                 android:textSize="12sp" />
         </LinearLayout>
-
     </HorizontalScrollView>
-
-
 
     <!-- My Location Button -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -126,17 +208,40 @@
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:src="@android:drawable/ic_menu_mylocation"
-        app:layout_constraintBottom_toTopOf="@+id/horizontalScrollView2"
+        app:layout_constraintBottom_toTopOf="@+id/controlButtonsContainer"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Show Route Button -->
     <Button
         android:id="@+id/btnShowRoute"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:text="Show Route"
-        app:layout_constraintBottom_toTopOf="@+id/horizontalScrollView2"
+        app:layout_constraintBottom_toTopOf="@+id/controlButtonsContainer"
         app:layout_constraintStart_toStartOf="parent" />
 
 
+    <Button
+        android:id="@+id/mybtn"
+        android:layout_width="70dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="15dp"
+        android:text="Ad"
+        app:layout_constraintBottom_toTopOf="@+id/btnShowRoute"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- AdMob Banner Ad -->
+    <com.google.android.gms.ads.AdView
+        android:id="@+id/adView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        ads:adSize="BANNER"
+        ads:adUnitId="ca-app-pub-3940256099942544/6300978111"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
+
