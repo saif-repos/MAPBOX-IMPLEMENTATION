@@ -1,6 +1,7 @@
 package com.example.mapbox
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -55,6 +56,7 @@ import okhttp3.*
 import org.json.JSONObject
 import java.io.IOException
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotation
+import com.mapbox.maps.plugin.gestures.addOnMapClickListener
 import com.mapbox.search.QueryType
 import com.mapbox.search.common.IsoCountryCode
 import kotlinx.coroutines.CoroutineScope
@@ -83,6 +85,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adRequest: AdRequest
     private var interstitialAd: InterstitialAd? = null
 
+    // Existing variables...
+    private var tapMarkers: MutableList<PointAnnotation> = mutableListOf()  // 👈 Tap markers
+    private var markerCount = 0  // 👈 Marker counter
+
 
     // Replace with your Mapbox Access Token
     private val MAPBOX_ACCESS_TOKEN =
@@ -94,16 +100,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+
         MobileAds.initialize(this)
 
         adView = findViewById(R.id.adView)
         adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
-
-
-
-
-
 
         mapView = findViewById(R.id.mapView)
         searchEditText = findViewById(R.id.searchEditText)
@@ -119,7 +121,8 @@ class MainActivity : AppCompatActivity() {
         setupSearchListener()
         requestLocationPermission()
         setupButtons()
-       // setupCategoryButtons()
+        // setupCategoryButtons()
+        setupMapTapListener()  // 👈 Add this line
         loadInterstitialAd()
 
         val mybtn = findViewById<Button>(R.id.mybtn)
@@ -133,8 +136,178 @@ class MainActivity : AppCompatActivity() {
 
         }
 
-
+        // setupButtons() function mein add karo
+        findViewById<Button>(R.id.btnClearMarkers).setOnClickListener {
+            clearAllTapMarkers()
+        }
+        val gotocompass = findViewById<Button>(R.id.gotocompass)
+        gotocompass.setOnClickListener {
+            val intent = Intent(this, ComposeActivity::class.java)
+            startActivity(intent)
+        }
         btnShowRoute.visibility = View.GONE
+
+
+    }
+
+    private fun drawDistanceLine(origin: Point, destination: Point) {
+        mapView.mapboxMap.getStyle { style ->
+            val lineString = LineString.fromLngLats(listOf(origin, destination))
+
+            // Remove previous line
+            if (style.styleLayerExists("distance-line")) {
+                style.removeStyleLayer("distance-line")
+            }
+            if (style.styleSourceExists("distance-source")) {
+                style.removeStyleSource("distance-source")
+            }
+
+            // Add new line
+            style.addSource(
+                geoJsonSource("distance-source") {
+                    geometry(lineString)
+                }
+            )
+
+            style.addLayer(
+                lineLayer("distance-line", "distance-source") {
+                    lineColor(Color.parseColor("#FF5722"))  // Orange
+                    lineWidth(3.0)
+                    lineDasharray(listOf(2.0, 2.0))  // Dashed line
+                }
+            )
+        }
+    }
+
+    private fun clearAllTapMarkers() {
+        tapMarkers.forEach { marker ->
+            pointAnnotationManager?.delete(marker)
+        }
+        tapMarkers.clear()
+        markerCount = 0
+
+        Toast.makeText(this, "All markers cleared", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun setupMapTapListener() {
+        mapView.mapboxMap.addOnMapClickListener { point ->
+            // Tap pe marker add karo
+            addTapMarker(point)
+
+            // Distance calculate karo
+            lastKnownLocation?.let { origin ->
+                drawDistanceLine(origin, point)  // 👈 Add this
+                val distance = calculateDistance(
+                    origin.latitude(), origin.longitude(),
+                    point.latitude(), point.longitude()
+                )
+
+                Toast.makeText(
+                    this,
+                    "Distance: ${String.format("%.2f", distance)} km",
+                    Toast.LENGTH_LONG
+                ).show()
+            } ?: run {
+                Toast.makeText(
+                    this,
+                    "Location not available",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
+            true  // Event consumed
+        }
+
+    }
+
+    private fun addTapMarker(point: Point) {
+        mapView.mapboxMap.getStyle { style ->
+            try {
+                markerCount++
+
+                // Custom marker bitmap (numbered)
+                val markerBitmap = createNumberedMarker(markerCount)
+
+                // Image add to style
+                val imageName = "tap-marker-$markerCount"
+                style.addImage(imageName, markerBitmap)
+
+                // Point annotation manager
+                if (pointAnnotationManager == null) {
+                    val annotationApi = mapView.annotations
+                    pointAnnotationManager = annotationApi.createPointAnnotationManager()
+                }
+
+                // Marker create
+                val pointAnnotationOptions = PointAnnotationOptions()
+                    .withPoint(point)
+                    .withIconImage(imageName)
+                    .withIconSize(1.0)
+
+                val annotation = pointAnnotationManager?.create(pointAnnotationOptions)
+                annotation?.let { tapMarkers.add(it) }
+
+                Log.i("MapboxTap", "Marker #$markerCount added at: $point")
+
+            } catch (e: Exception) {
+                Log.e("MapboxTap", "Error adding tap marker", e)
+            }
+        }
+    }
+
+    private fun createNumberedMarker(number: Int): Bitmap {
+        val size = 80
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        // Circle (background)
+        val circlePaint = Paint().apply {
+            color = Color.parseColor("#FF5722")  // Orange
+            isAntiAlias = true
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2.5f, circlePaint)
+
+        // White border
+        val borderPaint = Paint().apply {
+            color = Color.WHITE
+            isAntiAlias = true
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2.5f, borderPaint)
+
+        // Number text
+        val textPaint = Paint().apply {
+            color = Color.WHITE
+            isAntiAlias = true
+            textSize = 32f
+            textAlign = Paint.Align.CENTER
+            isFakeBoldText = true
+        }
+
+        val textY = size / 2f - (textPaint.descent() + textPaint.ascent()) / 2
+        canvas.drawText(number.toString(), size / 2f, textY, textPaint)
+
+        return bitmap
+    }
+
+    private fun calculateDistance(
+        lat1: Double, lon1: Double,
+        lat2: Double, lon2: Double
+    ): Double {
+        val R = 6371.0  // Earth radius in km
+
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+
+        val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2)
+
+        val c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+
+        return R * c  // Distance in km
     }
 
     fun loadInterstitialAd() {
@@ -159,324 +332,6 @@ class MainActivity : AppCompatActivity() {
             }
         )
     }
-
-
-//    private fun searchCategory(category: String) {
-//        val origin = lastKnownLocation
-//
-//        if (origin == null) {
-//            Toast.makeText(this, "Location not available", Toast.LENGTH_SHORT).show()
-//            return
-//        }
-//
-//        searchProgressBar.visibility = View.VISIBLE
-//
-//        // Better search queries
-//        val searchQuery = when (category.lowercase()) {
-//            "restaurant", "restaurants" -> "restaurant"
-//            "hotel", "hotels" -> "hotel"
-//            "pharmacy", "pharmacies" -> "pharmacy"
-//            "atm", "atms" -> "atm"
-//            "hospital", "hospitals" -> "hospital"
-//            "gas station", "petrol pump" -> "petrol pump"
-//            "bank", "banks" -> "bank"
-//            "cafe", "cafes" -> "cafe"
-//            else -> category
-//        }
-//
-//        Log.d(
-//            "CategorySearch",
-//            "Searching for: $searchQuery near ${origin.latitude()}, ${origin.longitude()}"
-//        )
-//
-//        // ✅ Add country restriction and origin
-//        val searchOptions = SearchOptions.Builder()
-//            .limit(20)
-//            .proximity(origin)
-//            .origin(origin)  // Add origin for better proximity
-//            .countries(IsoCountryCode.PAKISTAN)  // Restrict to Pakistan
-//            .build()
-//
-//        searchEngine.search(searchQuery, searchOptions, object : SearchSuggestionsCallback {
-//            override fun onSuggestions(
-//                suggestions: List<SearchSuggestion>,
-//                responseInfo: ResponseInfo
-//            ) {
-//                runOnUiThread {
-//                    searchProgressBar.visibility = View.GONE
-//
-//                    Log.d("CategorySearch", "Received ${suggestions.size} suggestions")
-//
-//                    if (suggestions.isEmpty()) {
-//                        Toast.makeText(
-//                            this@MainActivity,
-//                            "No $category found nearby",
-//                            Toast.LENGTH_SHORT
-//                        ).show()
-//                        return@runOnUiThread
-//                    }
-//
-//                    // ✅ Filter by distance - only within 5km radius
-//                    val nearbyResults = suggestions.filter { suggestion ->
-//                        suggestion.coordinate?.let { coord ->
-//                            val distance = calculateDistance(
-//                                origin.latitude(),
-//                                origin.longitude(),
-//                                coord.latitude(),
-//                                coord.longitude()
-//                            )
-//                            Log.d("CategorySearch", "${suggestion.name} - Distance: ${distance}km")
-//                            distance <= 5.0  // 5km radius
-//                        } ?: false
-//                    }
-//
-//                    Log.d("CategorySearch", "Nearby results: ${nearbyResults.size}")
-//
-//                    if (nearbyResults.isEmpty()) {
-//                        Toast.makeText(
-//                            this@MainActivity,
-//                            "No $category found within 5km",
-//                            Toast.LENGTH_SHORT
-//                        ).show()
-//                        return@runOnUiThread
-//                    }
-//
-//                    // Clear previous category markers
-//                    clearCategoryMarkers()
-//
-//                    // Process each suggestion to get coordinates
-//                    var processedCount = 0
-//                    val coordinates = mutableListOf<Point>()
-//
-//                    nearbyResults.forEach { suggestion ->
-//                        searchEngine.select(suggestion, object : SearchSelectionCallback {
-//                            override fun onResult(
-//                                suggestion: SearchSuggestion,
-//                                result: SearchResult,
-//                                responseInfo: ResponseInfo
-//                            ) {
-//                                result.coordinate?.let { coord ->
-//                                    val point = Point.fromLngLat(
-//                                        coord.longitude(),
-//                                        coord.latitude()
-//                                    )
-//                                    coordinates.add(point)
-//
-//                                    // Add marker for this location
-//                                    addCategoryMarker(point, result.name, category)
-//                                }
-//
-//                                processedCount++
-//
-//                                // When all processed, adjust camera
-//                                if (processedCount == nearbyResults.size && coordinates.isNotEmpty()) {
-//                                    fitCameraToMarkers(coordinates)
-//                                    Toast.makeText(
-//                                        this@MainActivity,
-//                                        "Found ${coordinates.size} $category nearby",
-//                                        Toast.LENGTH_SHORT
-//                                    ).show()
-//                                }
-//                            }
-//
-//                            override fun onResults(
-//                                suggestion: SearchSuggestion,
-//                                results: List<SearchResult>,
-//                                responseInfo: ResponseInfo
-//                            ) {
-//                                if (results.isNotEmpty()) {
-//                                    onResult(suggestion, results.first(), responseInfo)
-//                                } else {
-//                                    processedCount++
-//                                }
-//                            }
-//
-//                            override fun onError(e: Exception) {
-//                                Log.e("CategorySearch", "Error selecting: ${e.message}")
-//                                processedCount++
-//                            }
-//
-//                            override fun onSuggestions(
-//                                suggestions: List<SearchSuggestion>,
-//                                responseInfo: ResponseInfo
-//                            ) {
-//                            }
-//                        })
-//                    }
-//                }
-//            }
-//
-//            override fun onError(e: Exception) {
-//                runOnUiThread {
-//                    searchProgressBar.visibility = View.GONE
-//                    Log.e("CategorySearch", "Search error", e)
-//                    Toast.makeText(
-//                        this@MainActivity,
-//                        "Error searching $category",
-//                        Toast.LENGTH_SHORT
-//                    ).show()
-//                }
-//            }
-//        })
-//    }
-//
-//    // ✅ Add distance calculation function
-//    private fun calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-//        val earthRadius = 6371.0 // Earth radius in kilometers
-//
-//        val dLat = Math.toRadians(lat2 - lat1)
-//        val dLon = Math.toRadians(lon2 - lon1)
-//
-//        val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-//                Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
-//                Math.sin(dLon / 2) * Math.sin(dLon / 2)
-//
-//        val c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-//
-//        return earthRadius * c
-//    }
-//
-//    private fun addCategoryMarker(point: Point, name: String, category: String) {
-//        mapView.mapboxMap.getStyle { style ->
-//            try {
-//                // Different colors for different categories
-//                val markerColor = when (category.lowercase()) {
-//                    "restaurant", "restaurants" -> Color.parseColor("#FF5722") // Orange
-//                    "hotel", "hotels" -> Color.parseColor("#2196F3") // Blue
-//                    "pharmacy", "pharmacies" -> Color.parseColor("#4CAF50") // Green
-//                    "atm", "atms" -> Color.parseColor("#9C27B0") // Purple
-//                    "hospital", "hospitals" -> Color.parseColor("#F44336") // Red
-//                    "gas station", "petrol pump" -> Color.parseColor("#FF9800") // Dark Orange
-//                    "bank", "banks" -> Color.parseColor("#3F51B5") // Indigo
-//                    "cafe", "cafes" -> Color.parseColor("#795548") // Brown
-//                    else -> Color.RED
-//                }
-//
-//                // Create colored marker bitmap
-//                val markerBitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
-//                val canvas = Canvas(markerBitmap)
-//                val paint = Paint().apply {
-//                    color = markerColor
-//                    isAntiAlias = true
-//                }
-//                canvas.drawCircle(20f, 20f, 18f, paint)
-//
-//                // White border
-//                paint.color = Color.WHITE
-//                paint.style = Paint.Style.STROKE
-//                paint.strokeWidth = 3f
-//                canvas.drawCircle(20f, 20f, 18f, paint)
-//
-//                // Create unique image ID
-//                val imageId = "marker-${category}-${System.currentTimeMillis()}"
-//                style.addImage(imageId, markerBitmap)
-//
-//                // Create annotation manager if needed
-//                if (pointAnnotationManager == null) {
-//                    val annotationApi = mapView.annotations
-//                    pointAnnotationManager = annotationApi.createPointAnnotationManager()
-//                }
-//
-//                // Add marker
-//                val pointAnnotationOptions = PointAnnotationOptions()
-//                    .withPoint(point)
-//                    .withIconImage(imageId)
-//                    .withIconSize(1.0)
-//                    .withTextField(name)
-//                    .withTextSize(10.0)
-//                    .withTextColor(Color.BLACK)
-//                    .withTextOffset(listOf(0.0, 2.0))
-//
-//                val annotation = pointAnnotationManager?.create(pointAnnotationOptions)
-//                annotation?.let { categoryMarkers.add(it) }
-//
-//                Log.i("CategorySearch", "Marker added: $name")
-//
-//            } catch (e: Exception) {
-//                Log.e("CategorySearch", "Error creating marker", e)
-//            }
-//        }
-//    }
-//
-//    private fun clearCategoryMarkers() {
-//        // Clear all category markers but keep single search marker
-//        categoryMarkers.forEach { marker ->
-//            pointAnnotationManager?.delete(marker)
-//        }
-//        categoryMarkers.clear()
-//    }
-//
-//    private fun fitCameraToMarkers(coordinates: List<Point>) {
-//        if (coordinates.isEmpty()) return
-//
-//        // Calculate bounds
-//        var minLng = coordinates[0].longitude()
-//        var maxLng = coordinates[0].longitude()
-//        var minLat = coordinates[0].latitude()
-//        var maxLat = coordinates[0].latitude()
-//
-//        coordinates.forEach { point ->
-//            minLng = minOf(minLng, point.longitude())
-//            maxLng = maxOf(maxLng, point.longitude())
-//            minLat = minOf(minLat, point.latitude())
-//            maxLat = maxOf(maxLat, point.latitude())
-//        }
-//
-//        val centerLng = (minLng + maxLng) / 2
-//        val centerLat = (minLat + maxLat) / 2
-//
-//        // Calculate appropriate zoom level
-//        val latDiff = maxLat - minLat
-//        val lngDiff = maxLng - minLng
-//        val maxDiff = maxOf(latDiff, lngDiff)
-//
-//        val zoom = when {
-//            maxDiff > 0.5 -> 10.0
-//            maxDiff > 0.1 -> 12.0
-//            maxDiff > 0.05 -> 13.0
-//            maxDiff > 0.01 -> 14.0
-//            else -> 15.0
-//        }
-//
-//        mapView.mapboxMap.setCamera(
-//            CameraOptions.Builder()
-//                .center(Point.fromLngLat(centerLng, centerLat))
-//                .zoom(zoom)
-//                .build()
-//        )
-//    }
-//
-//    // Add category buttons setup
-//    private fun setupCategoryButtons() {
-//        findViewById<Button>(R.id.btnRestaurants).setOnClickListener {
-//            searchCategory("restaurant")
-//        }
-//
-//        findViewById<Button>(R.id.btnHotels).setOnClickListener {
-//            searchCategory("hotel")
-//        }
-//
-//        findViewById<Button>(R.id.btnPharmacies).setOnClickListener {
-//            searchCategory("pharmacy")
-//        }
-//
-//        findViewById<Button>(R.id.btnATMs).setOnClickListener {
-//            searchCategory("atm")
-//        }
-//
-//        findViewById<Button>(R.id.btnHospitals).setOnClickListener {
-//            searchCategory("hospital")
-//        }
-//
-//        findViewById<Button>(R.id.btnPetrolPumps).setOnClickListener {
-//            searchCategory("gas station")
-//        }
-//
-//        findViewById<Button>(R.id.btnClearMarkers).setOnClickListener {
-//            clearCategoryMarkers()
-//            Toast.makeText(this, "Markers cleared", Toast.LENGTH_SHORT).show()
-//        }
-//    }
 
 
     private fun setupSearchRecyclerView() {

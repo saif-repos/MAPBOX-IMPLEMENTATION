@@ -58,89 +58,89 @@
                     android:visibility="gone" />
             </RelativeLayout>
 
-<!--            <LinearLayout-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="match_parent">-->
+            <!--            <LinearLayout-->
+            <!--                android:layout_width="match_parent"-->
+            <!--                android:layout_height="match_parent">-->
 
-<!--                &lt;!&ndash; Category Search Buttons &ndash;&gt;-->
-<!--                <HorizontalScrollView-->
-<!--                    android:id="@+id/categoryScrollView"-->
-<!--                    android:layout_width="match_parent"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:layout_marginTop="16dp"-->
-<!--                    android:scrollbars="none">-->
+            <!--                &lt;!&ndash; Category Search Buttons &ndash;&gt;-->
+            <!--                <HorizontalScrollView-->
+            <!--                    android:id="@+id/categoryScrollView"-->
+            <!--                    android:layout_width="match_parent"-->
+            <!--                    android:layout_height="wrap_content"-->
+            <!--                    android:layout_marginTop="16dp"-->
+            <!--                    android:scrollbars="none">-->
 
-<!--                    <LinearLayout-->
-<!--                        android:layout_width="wrap_content"-->
-<!--                        android:layout_height="wrap_content"-->
-<!--                        android:orientation="horizontal"-->
-<!--                        android:padding="8dp">-->
+            <!--                    <LinearLayout-->
+            <!--                        android:layout_width="wrap_content"-->
+            <!--                        android:layout_height="wrap_content"-->
+            <!--                        android:orientation="horizontal"-->
+            <!--                        android:padding="8dp">-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnRestaurants"-->
-<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:layout_marginEnd="8dp"-->
-<!--                            android:text="🍽️ Restaurants"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnRestaurants"-->
+            <!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:layout_marginEnd="8dp"-->
+            <!--                            android:text="🍽️ Restaurants"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnHotels"-->
-<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:layout_marginEnd="8dp"-->
-<!--                            android:text="🏨 Hotels"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnHotels"-->
+            <!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:layout_marginEnd="8dp"-->
+            <!--                            android:text="🏨 Hotels"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnPharmacies"-->
-<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:layout_marginEnd="8dp"-->
-<!--                            android:text="💊 Pharmacies"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnPharmacies"-->
+            <!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:layout_marginEnd="8dp"-->
+            <!--                            android:text="💊 Pharmacies"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnATMs"-->
-<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:layout_marginEnd="8dp"-->
-<!--                            android:text="🏧 ATMs"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnATMs"-->
+            <!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:layout_marginEnd="8dp"-->
+            <!--                            android:text="🏧 ATMs"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnHospitals"-->
-<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:layout_marginEnd="8dp"-->
-<!--                            android:text="🏥 Hospitals"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnHospitals"-->
+            <!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:layout_marginEnd="8dp"-->
+            <!--                            android:text="🏥 Hospitals"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnPetrolPumps"-->
-<!--                            style="@style/Widget.Material3.Button.TonalButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:layout_marginEnd="8dp"-->
-<!--                            android:text="⛽ Petrol"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnPetrolPumps"-->
+            <!--                            style="@style/Widget.Material3.Button.TonalButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:layout_marginEnd="8dp"-->
+            <!--                            android:text="⛽ Petrol"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                        <Button-->
-<!--                            android:id="@+id/btnClearMarkers"-->
-<!--                            style="@style/Widget.Material3.Button.OutlinedButton"-->
-<!--                            android:layout_width="wrap_content"-->
-<!--                            android:layout_height="wrap_content"-->
-<!--                            android:text="❌ Clear"-->
-<!--                            android:textSize="12sp" />-->
+            <!--                        <Button-->
+            <!--                            android:id="@+id/btnClearMarkers"-->
+            <!--                            style="@style/Widget.Material3.Button.OutlinedButton"-->
+            <!--                            android:layout_width="wrap_content"-->
+            <!--                            android:layout_height="wrap_content"-->
+            <!--                            android:text="❌ Clear"-->
+            <!--                            android:textSize="12sp" />-->
 
-<!--                    </LinearLayout>-->
-<!--                </HorizontalScrollView>-->
-<!--            </LinearLayout>-->
+            <!--                    </LinearLayout>-->
+            <!--                </HorizontalScrollView>-->
+            <!--            </LinearLayout>-->
 
             <!-- Search Results RecyclerView -->
             <androidx.recyclerview.widget.RecyclerView
@@ -230,6 +230,23 @@
         android:text="Ad"
         app:layout_constraintBottom_toTopOf="@+id/btnShowRoute"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <Button
+        android:id="@+id/gotocompass"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Show-compass"
+        ads:layout_constraintBottom_toTopOf="@+id/mybtn"
+        ads:layout_constraintStart_toStartOf="parent" />
+    <!-- activity_main.xml mein add karo -->
+    <Button
+        android:id="@+id/btnClearMarkers"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#FF5722"
+        android:text="Clear Markers"
+        ads:layout_constraintStart_toStartOf="parent"
+        ads:layout_constraintTop_toBottomOf="@+id/searchContainer" />
 
     <!-- AdMob Banner Ad -->
     <com.google.android.gms.ads.AdView
